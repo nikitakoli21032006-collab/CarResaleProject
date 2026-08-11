@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Car Marketplace</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <!-- EK NAVBAR JO SAB HANDEL KAREGA -->
+    <nav class="navbar navbar-dark bg-dark shadow">
+        <div class="container">
+            <a class="navbar-brand" href="/">🚗 Car Resale Project</a>
+            <div>
+                <!-- Agar user login hai -->
+                {% if user.is_authenticated %}
+                    <span class="text-white me-3">Welcome, {{ user.username }}!</span>
+                    
+                    <!-- Yahan humne Sell Your Car ka button lagaya hai -->
+                    <a href="{% url 'add_car' %}" class="btn btn-warning btn-sm me-3 fw-bold text-dark">Sell Your Car ➕</a>
+                    
+                    <!-- Logout Button -->
+                    <form action="{% url 'logout' %}" method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
+                    </form>
+                    
+                <!-- Agar user login nahi hai -->
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm me-2">Login</a>
+                    <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container mt-5">
+        <h3 class="mb-4">Latest Cars for Sale</h3>
+        
+        <!-- SEARCH BAR -->
+        <div class="row mb-4">
+            <div class="col-md-8 mx-auto">
+                <form action="{% url 'home' %}" method="GET" class="d-flex shadow-sm">
+                    <input type="text" name="search" class="form-control me-2" placeholder="Search your dream car (e.g. Swift, Alto)..." value="{{ request.GET.search }}">
+                    <button type="submit" class="btn btn-primary px-4">Search</button>
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary ms-2">Clear</a>
+                </form>
+            </div>
+        </div>
+
+        <!-- CARS DIKHANE KA LOOP -->
+        <div class="row">
+            {% for car in cars %}
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm h-100">
+                    <!-- Agar car ki photo upload ki gayi hai toh wo dikhayenge -->
+                    {% if car.images.first %}
+                    <img src="{{ car.images.first.image.url }}" class="card-img-top" alt="{{ car.car_model }}" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    
+                    <div class="card-body">
+                        <h5 class="card-title">{{ car.brand.name }} {{ car.car_model }}</h5>
+                        <h4 class="card-subtitle mb-3 text-success">₹ {{ car.price }}</h4>
+                        <p class="card-text text-muted">
+                            📅 {{ car.year }} &nbsp;|&nbsp; 🛣️ {{ car.km_driven }} KM &nbsp;|&nbsp; ⛽ {{ car.fuel_type }}
+                        </p>
+                    </div>
+                    <div class="card-footer bg-white border-0 pb-3">
+                        <a href="{% url 'car_detail' car.id %}" class="btn btn-primary w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center text-muted mt-5">
+                <h5>Abhi yahan koi car available nahi hai. Admin panel se add karein ya apna pehla ad post karein!</h5>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+</body>
+</html>
